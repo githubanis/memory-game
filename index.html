@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Memory Card Game</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 10px;
+            min-height: 100vh;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .stats {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .game-container {
+            width: 100%;
+            max-width: 100vw;
+            overflow: auto;
+            padding: 5px;
+            display: flex;
+            justify-content: center;
+        }
+        .game-board {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .card {
+            width: 70px;
+            height: 70px;
+            background: #3498db;
+            color: white;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            cursor: pointer;
+            transform: rotateY(180deg);
+            transform-style: preserve-3d;
+            transition: transform 0.4s;
+            user-select: none;
+        }
+        .card.flipped {
+            transform: rotateY(0deg);
+            background: #2980b9;
+        }
+        .card.matched {
+            background: #27ae60;
+            cursor: default;
+        }
+        button {
+            padding: 8px 16px;
+            font-size: 1em;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 500px) {
+            .card {
+                width: 60px;
+                height: 60px;
+                font-size: 1.3em;
+            }
+        }
+        @media (max-width: 400px) {
+            .card {
+                width: 50px;
+                height: 50px;
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Memory Game</h1>
+    <div class="stats">
+        Level: <span id="level">2x2</span> | 
+        Moves: <span id="moves">0</span> | 
+        Pairs: <span id="pairs">0</span>
+    </div>
+    
+    <div class="game-container">
+        <div class="game-board" id="board"></div>
+    </div>
+    
+    <button id="reset" style="display:none;">Play Again</button>
+
+    <div class="footer-container" style="margin-top: 20px;padding: 20px;background-color: #f0f0f0;border-radius: 5px;">
+        <footer>Built with ❤️ — no libraries, single file >> <a href="https://githubanis.github.io/Anisur_Portfolio/">Visit my portfolio</a> >> 
+            <a href="https://githubanis.github.io/tic-tac-toe-game/">Check out my Tic-Tac-Toe Game</a></footer>
+    </div>
+
+    <script>
+        const emojis = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦'];
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let canFlip = true;
+        let currentLevel = 2;
+        let maxLevel = 6;
+
+        function createBoard() {
+            const pairsNeeded = currentLevel * currentLevel / 2;
+            const selectedEmojis = shuffle([...emojis]).slice(0, pairsNeeded);
+            cards = shuffle([...selectedEmojis, ...selectedEmojis]);
+            
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            board.style.gridTemplateColumns = `repeat(${currentLevel}, 1fr)`;
+            
+            // Adjust card size for larger grids
+            const cardSize = Math.min(70, 300/currentLevel);
+            document.styleSheets[0].insertRule(
+                `.game-board { grid-template-columns: repeat(${currentLevel}, ${cardSize}px); }`, 
+                0
+            );
+
+            flippedCards = [];
+            matchedPairs = 0;
+            moves = 0;
+            updateStats();
+            canFlip = true;
+            document.getElementById('reset').style.display = 'none';
+
+            cards.forEach((emoji, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.index = index;
+                card.dataset.value = emoji;
+                card.addEventListener('click', flipCard);
+                board.appendChild(card);
+            });
+        }
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function flipCard() {
+            if (!canFlip || this.classList.contains('flipped') || flippedCards.length >= 2) return;
+
+            this.classList.add('flipped');
+            this.textContent = this.dataset.value;
+            flippedCards.push(this);
+
+            if (flippedCards.length === 2) {
+                moves++;
+                updateStats();
+                canFlip = false;
+                setTimeout(checkMatch, 500);
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            if (card1.dataset.value === card2.dataset.value) {
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                matchedPairs++;
+                
+                if (matchedPairs === cards.length / 2) {
+                    if (currentLevel < maxLevel) {
+                        setTimeout(() => {
+                            currentLevel++;
+                            document.getElementById('level').textContent = `${currentLevel}x${currentLevel}`;
+                            createBoard();
+                        }, 1000);
+                    } else {
+                        setTimeout(() => alert(`🏆 You completed all levels in ${moves} total moves!`), 500);
+                        document.getElementById('reset').style.display = 'block';
+                    }
+                }
+            } else {
+                card1.classList.remove('flipped');
+                card2.classList.remove('flipped');
+                card1.textContent = '';
+                card2.textContent = '';
+            }
+            flippedCards = [];
+            canFlip = true;
+        }
+
+        function updateStats() {
+            document.getElementById('moves').textContent = moves;
+            document.getElementById('pairs').textContent = `${matchedPairs}/${cards.length/2}`;
+        }
+
+        document.getElementById('reset').addEventListener('click', () => {
+            currentLevel = 2;
+            document.getElementById('level').textContent = '2x2';
+            createBoard();
+        });
+
+        createBoard();
+    </script>
+</body>
+</html>
