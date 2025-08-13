@@ -1,14 +1,5 @@
 # Memory Card Game 🃏
 
-A lightweight, progressively challenging memory matching game built with pure HTML, CSS, and JavaScript. Deployable as a single file!
-
-[![Demo](https://img.shields.io/badge/Live-Demo-brightgreen)](https://your-username.github.io/memory-game/) 
-![Size](https://img.shields.io/github/size/your-username/repo/index.html?label=File%20Size)
-![License](https://img.shields.io/badge/License-MIT-blue)
-
-<div align="center">
-  <img src="https://i.imgur.com/JKQ4WzD.gif" width="300" alt="Game Demo">
-</div>
 
 ## Features ✨
 
